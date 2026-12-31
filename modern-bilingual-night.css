@@ -1,0 +1,145 @@
+/*
+ * Modern Bilingual Night — dark companion to modern-bilingual.css.
+ *
+ * It reuses the whole light theme (layout, bidi rules, list/quote geometry,
+ * print rules) via @import and only overrides the design tokens. Keeping the
+ * fragile parts in one place means the two variants cannot drift apart.
+ *
+ * Typora 1 CSS theme. No JavaScript, no remote requests.
+ */
+
+@import './modern-bilingual.css';
+
+:root {
+  /* Surfaces */
+  --mb-bg: #0d1117;
+  --mb-bg-subtle: #161b22;
+  --mb-bg-inset: #1c2128;
+  --mb-bg-hover: #21262d;
+
+  /* Ink */
+  --mb-text: #e6edf3;
+  --mb-text-soft: #c9d1d9;
+  --mb-text-muted: #8b949e;
+  --mb-text-faint: #6e7681;
+
+  /* Lines */
+  --mb-border: #30363d;
+  --mb-border-soft: #21262d;
+  --mb-border-faint: #1b2028;
+
+  /* Accent */
+  --mb-accent: #58a6ff;
+  --mb-accent-strong: #79c0ff;
+  --mb-accent-soft: rgba(56, 139, 253, 0.18);
+  --mb-accent-ring: rgba(56, 139, 253, 0.45);
+
+  /* Status */
+  --mb-mark-bg: #4a3a00;
+  --mb-mark-text: #f2cc60;
+  --mb-danger: #f85149;
+  --mb-warning: #d29922;
+  --mb-success: #3fb950;
+
+  /* Code */
+  --mb-code-bg: #161b22;
+  --mb-code-border: #30363d;
+  --mb-code-text: #e6edf3;
+  --mb-fence-bg: #161b22;
+  --mb-fence-border: #30363d;
+  --mb-fence-text: #e6edf3;
+  --mb-fence-muted: #8b949e;
+  --mb-syntax-keyword: #ff7b72;
+  --mb-syntax-string: #a5d6ff;
+  --mb-syntax-comment: #8b949e;
+  --mb-syntax-number: #79c0ff;
+  --mb-syntax-function: #d2a8ff;
+  --mb-syntax-tag: #7ee787;
+  --mb-syntax-attr: #79c0ff;
+  --mb-syntax-operator: #ff7b72;
+
+  /* Typora application chrome tokens */
+  --side-bar-bg-color: #010409;
+  --control-text-color: #8b949e;
+  --control-text-hover-color: #e6edf3;
+  --item-hover-bg-color: #161b22;
+  --item-hover-text-color: #e6edf3;
+  --active-file-bg-color: rgba(56, 139, 253, 0.2);
+  --active-file-text-color: #e6edf3;
+  --active-file-border-color: #58a6ff;
+  --active-search-item-bg-color: rgba(56, 139, 253, 0.2);
+  --search-hit-bg-color: rgba(210, 153, 34, 0.35);
+  --search-select-bg-color: rgba(56, 139, 253, 0.45);
+  --search-select-text-color: #e6edf3;
+  --select-text-bg-color: rgba(56, 139, 253, 0.4);
+  --select-text-font-color: #e6edf3;
+  --primary-color: #58a6ff;
+  --primary-btn-border-color: #388bfd;
+  --primary-btn-text-color: #ffffff;
+  --md-char-color: #6e7681;
+  --meta-content-color: #8b949e;
+  --heading-char-color: #30363d;
+  --window-border: 1px solid #30363d;
+  --border-color: #30363d;
+  --table-border-color: #30363d;
+  --panel-border-color: #30363d;
+  --rawblock-edit-panel-bd: #30363d;
+  --focus-ring-color: rgba(56, 139, 253, 0.5);
+  --blur-text-color: #484f58;
+  --active-toggle-btn-color: #30363d;
+  --side-bar-menu-active-tint: rgba(56, 139, 253, 0.18);
+  --drag-placeholder-color: #58a6ff;
+}
+
+/* Dark selection colours in code editors. */
+#write pre.md-fences .CodeMirror-selected,
+#write pre.md-fences .CodeMirror-selectedtext {
+  background-color: rgba(56, 139, 253, 0.32);
+}
+
+#write mark {
+  color: var(--mb-mark-text);
+}
+
+/* Preference panel chrome. */
+.ty-preferences .nav-group-item.active {
+  color: #ffffff;
+  background: #1f6feb;
+}
+
+/* Printing always uses the light palette, even when the dark theme is active. */
+@media print {
+  :root {
+    --mb-bg: #ffffff;
+    --mb-bg-subtle: #f6f8fa;
+    --mb-bg-inset: #eef2f6;
+    --mb-bg-hover: #eaeef2;
+    --mb-text: #1f2328;
+    --mb-text-soft: #3d4650;
+    --mb-text-muted: #656d76;
+    --mb-text-faint: #8c959f;
+    --mb-border: #d0d7de;
+    --mb-border-soft: #e5e9ee;
+    --mb-border-faint: #eef1f4;
+    --mb-accent: #0969da;
+    --mb-accent-strong: #0550ae;
+    --mb-accent-soft: rgba(9, 105, 218, 0.09);
+    --mb-code-bg: #f3f5f8;
+    --mb-code-border: #e1e6ec;
+    --mb-code-text: #24292f;
+    --mb-fence-bg: #f6f8fa;
+    --mb-fence-border: #dde3ea;
+    --mb-fence-text: #24292f;
+    --mb-fence-muted: #6e7781;
+    --mb-syntax-keyword: #cf222e;
+    --mb-syntax-string: #0a3069;
+    --mb-syntax-comment: #6e7781;
+    --mb-syntax-number: #0550ae;
+    --mb-syntax-function: #8250df;
+    --mb-syntax-tag: #116329;
+    --mb-syntax-attr: #0550ae;
+    --mb-syntax-operator: #cf222e;
+    --mb-mark-bg: #fff3a3;
+    --mb-mark-text: #3b2f00;
+  }
+}

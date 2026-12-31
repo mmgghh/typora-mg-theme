@@ -1,0 +1,1452 @@
+/*
+ * Modern Bilingual — a Typora 1.x theme for mixed Persian/English writing.
+ *
+ * Design: GitHub-inspired light surface, restrained blue accent, Open Sans for
+ * Latin text and Vazir for Arabic-script text (both bundled locally).
+ * Bidi: the document stays LTR; each text-bearing block uses
+ * `unicode-bidi: plaintext` so its direction follows its first strong
+ * character. Markers, rules and heading bars are inline-flow boxes, so they
+ * move to the inline-start side of each block's derived direction (logical
+ * borders/paddings follow the computed `direction`, which stays LTR).
+ *
+ * Typora 1 CSS theme. No JavaScript, no remote requests.
+ * Companion dark theme: modern-bilingual-night.css
+ */
+
+/* --------------------------------------------------------------------------
+ * 1. Fonts (local only — bundled under modern-bilingual/fonts/)
+ * ------------------------------------------------------------------------ */
+
+/* Open Sans — Latin + Latin Extended. unicode-range keeps it off Arabic
+ * script so Vazir handles Persian glyphs through normal font fallback. */
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("Open Sans Regular"), local("OpenSans-Regular"),
+    url("./modern-bilingual/fonts/open-sans-latin-regular.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD, U+0100-024F, U+0259, U+1E00-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local("Open Sans Italic"), local("OpenSans-Italic"),
+    url("./modern-bilingual/fonts/open-sans-latin-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD, U+0100-024F, U+0259, U+1E00-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local("Open Sans Bold"), local("OpenSans-Bold"),
+    url("./modern-bilingual/fonts/open-sans-latin-700.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD, U+0100-024F, U+0259, U+1E00-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: local("Open Sans Bold Italic"), local("OpenSans-BoldItalic"),
+    url("./modern-bilingual/fonts/open-sans-latin-700italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD, U+0100-024F, U+0259, U+1E00-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Vazir — Persian/Arabic script. No unicode-range: it is placed after
+ * "Open Sans" in the stack, so it is only consulted for code points that
+ * Open Sans does not cover (Persian letters, Persian digits, ZWNJ, …). */
+@font-face {
+  font-family: "Vazir";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("Vazir"), local("Vazir Regular"),
+    url("./modern-bilingual/fonts/vazir-regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Vazir";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local("Vazir Bold"), local("Vazir-Bold"),
+    url("./modern-bilingual/fonts/vazir-bold.woff2") format("woff2");
+}
+
+/* --------------------------------------------------------------------------
+ * 2. Design tokens
+ * ------------------------------------------------------------------------ */
+
+:root {
+  /* Surfaces */
+  --mb-bg: #ffffff;
+  --mb-bg-subtle: #f6f8fa;
+  --mb-bg-inset: #eef2f6;
+  --mb-bg-hover: #eaeef2;
+
+  /* Ink */
+  --mb-text: #1f2328;
+  --mb-text-soft: #3d4650;
+  --mb-text-muted: #656d76;
+  --mb-text-faint: #8c959f;
+
+  /* Lines */
+  --mb-border: #d0d7de;
+  --mb-border-soft: #e5e9ee;
+  --mb-border-faint: #eef1f4;
+
+  /* Accent */
+  --mb-accent: #0969da;
+  --mb-accent-strong: #0550ae;
+  --mb-accent-soft: rgba(9, 105, 218, 0.09);
+  --mb-accent-ring: rgba(9, 105, 218, 0.28);
+
+  /* Status */
+  --mb-mark-bg: #fff3a3;
+  --mb-mark-text: #3b2f00;
+  --mb-danger: #cf222e;
+  --mb-warning: #bf8700;
+  --mb-success: #1a7f37;
+
+  /* Code */
+  --mb-code-bg: #f3f5f8;
+  --mb-code-border: #e1e6ec;
+  --mb-code-text: #24292f;
+  --mb-fence-bg: #f6f8fa;
+  --mb-fence-border: #dde3ea;
+  --mb-fence-text: #24292f;
+  --mb-fence-muted: #6e7781;
+  --mb-syntax-keyword: #cf222e;
+  --mb-syntax-string: #0a3069;
+  --mb-syntax-comment: #6e7781;
+  --mb-syntax-number: #0550ae;
+  --mb-syntax-function: #8250df;
+  --mb-syntax-tag: #116329;
+  --mb-syntax-attr: #0550ae;
+  --mb-syntax-operator: #cf222e;
+
+  /* Typography */
+  --mb-font-latin: "Open Sans", "Clear Sans", "Helvetica Neue", Helvetica, Arial,
+    "Segoe UI Emoji", "SF Pro", sans-serif;
+  --mb-font-body: "Open Sans", "Vazir", "Clear Sans", "Helvetica Neue", Helvetica,
+    Arial, "Segoe UI Emoji", "SF Pro", sans-serif;
+  --mb-font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Mono",
+    "Liberation Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+
+  /* Metrics */
+  --mb-content-width: 860px;
+  --mb-radius-sm: 6px;
+  --mb-radius-md: 10px;
+  --mb-list-indent: 2em;
+  --mb-list-gap: 0.2em;
+
+  /* Typora application chrome tokens (sidebar, menus, preferences, search) */
+  --side-bar-bg-color: #f6f8fa;
+  --control-text-color: #4b5563;
+  --control-text-hover-color: #1f2328;
+  --item-hover-bg-color: #eaeef2;
+  --item-hover-text-color: #1f2328;
+  --active-file-bg-color: #e3ecf8;
+  --active-file-text-color: #0a3069;
+  --active-file-border-color: #0969da;
+  --active-search-item-bg-color: #e3ecf8;
+  --search-hit-bg-color: rgba(255, 212, 59, 0.45);
+  --search-select-bg-color: #b6e3ff;
+  --search-select-text-color: #1f2328;
+  --select-text-bg-color: #b6e3ff;
+  --select-text-font-color: #1f2328;
+  --primary-color: #0969da;
+  --primary-btn-border-color: #0550ae;
+  --primary-btn-text-color: #ffffff;
+  --md-char-color: #a6b0ba;
+  --meta-content-color: #57606a;
+  --heading-char-color: #c9d1d9;
+  --window-border: 1px solid #d8dee4;
+  --border-color: #d0d7de;
+  --table-border-color: #d0d7de;
+  --panel-border-color: #d0d7de;
+  --rawblock-edit-panel-bd: #d0d7de;
+  --focus-ring-color: rgba(9, 105, 218, 0.35);
+  --blur-text-color: #b6c0ca;
+  --active-toggle-btn-color: #d0d7de;
+  --side-bar-menu-active-tint: rgba(9, 105, 218, 0.1);
+  --drag-placeholder-color: #0969da;
+  --monospace: "SFMono-Regular", "JetBrains Mono", "Cascadia Mono",
+    "Liberation Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+/* --------------------------------------------------------------------------
+ * 3. Base document
+ * ------------------------------------------------------------------------ */
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background-color: var(--mb-bg);
+}
+
+body {
+  font-family: var(--mb-font-body);
+  color: var(--mb-text);
+  line-height: 1.75;
+  background-color: var(--mb-bg);
+}
+
+/* Keep the writing surface LTR. Direction is decided per block below. */
+#write {
+  direction: ltr;
+  max-width: var(--mb-content-width);
+  margin: 0 auto;
+  padding: 44px 40px 120px;
+  font-family: var(--mb-font-body);
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--mb-text);
+  text-align: start;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+@media only screen and (min-width: 1400px) {
+  #write {
+    max-width: 960px;
+  }
+}
+
+@media only screen and (min-width: 1800px) {
+  #write {
+    max-width: 1080px;
+  }
+}
+
+@media only screen and (max-width: 720px) {
+  #write {
+    padding: 28px 22px 90px;
+  }
+}
+
+/* Typora editing chrome that lives inside #write stays LTR. */
+#write .md-meta,
+#write .md-content.md-url,
+#write .md-link-title,
+#write .md-lang,
+#write .md-toc-tooltip,
+#write .md-table-resize-popover,
+#write .code-tooltip {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+
+/* --------------------------------------------------------------------------
+ * 4. Automatic per-block direction (the core bidi layer)
+ *
+ * `unicode-bidi: plaintext` on an LTR block makes Chromium derive the
+ * paragraph's base direction from its first strong character. Persian
+ * blocks therefore align right and flow RTL; English and mixed blocks that
+ * start with Latin text stay LTR. `text-align: start` follows that derived
+ * direction. Technical content is isolated LTR further down.
+ * ------------------------------------------------------------------------ */
+
+#write p,
+#write h1,
+#write h2,
+#write h3,
+#write h4,
+#write h5,
+#write h6,
+#write blockquote,
+#write li,
+#write th,
+#write td,
+#write dt,
+#write dd,
+#write figcaption,
+#write caption,
+#write .md-alert-text {
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* Paragraphs inside list items and quotes keep compact vertical rhythm. */
+#write li > p,
+#write blockquote > p {
+  margin: 0.35em 0;
+}
+
+#write li > p:first-child,
+#write blockquote > p:first-child {
+  margin-top: 0;
+}
+
+#write li > p:last-child,
+#write blockquote > p:last-child {
+  margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+ * 5. Headings
+ * ------------------------------------------------------------------------ */
+
+#write h1,
+#write h2,
+#write h3,
+#write h4,
+#write h5,
+#write h6 {
+  position: relative;
+  margin: 1.75em 0 0.7em;
+  padding: 0;
+  font-family: var(--mb-font-body);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--mb-text);
+  letter-spacing: 0;
+  border: 0;
+  scroll-margin-top: 24px;
+}
+
+#write h1:first-child,
+#write h2:first-child,
+#write h3:first-child,
+#write h4:first-child,
+#write h5:first-child,
+#write h6:first-child {
+  margin-top: 0;
+}
+
+/* A short accent bar sits on the inline-start side of the heading. It is an
+ * inline-block in the heading's own flow, so it appears on the left of an
+ * English heading and on the right of a Persian one. */
+#write h1::before,
+#write h2::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 0.82em;
+  margin-inline-end: 0.45em;
+  vertical-align: -0.06em;
+  border-radius: 2px;
+  background-color: var(--mb-accent);
+}
+
+#write h1 {
+  margin-top: 2em;
+  padding-bottom: 0.32em;
+  font-size: 2.1em;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  border-bottom: 1px solid var(--mb-border-soft);
+}
+
+#write h2 {
+  margin-top: 1.8em;
+  padding-bottom: 0.28em;
+  font-size: 1.55em;
+  line-height: 1.3;
+  letter-spacing: -0.006em;
+  border-bottom: 1px solid var(--mb-border-soft);
+}
+
+#write h3 {
+  margin-top: 1.6em;
+  font-size: 1.25em;
+}
+
+#write h4 {
+  margin-top: 1.4em;
+  font-size: 1.08em;
+}
+
+#write h5 {
+  margin-top: 1.25em;
+  font-size: 0.97em;
+}
+
+#write h6 {
+  margin-top: 1.2em;
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--mb-text-muted);
+}
+
+#write h1 code,
+#write h2 code,
+#write h3 code,
+#write h4 code,
+#write h5 code,
+#write h6 code,
+#write h1 tt,
+#write h2 tt,
+#write h3 tt,
+#write h4 tt,
+#write h5 tt,
+#write h6 tt {
+  font-size: 0.86em;
+}
+
+#write h1:hover a.anchor,
+#write h2:hover a.anchor,
+#write h3:hover a.anchor,
+#write h4:hover a.anchor,
+#write h5:hover a.anchor,
+#write h6:hover a.anchor {
+  text-decoration: none;
+  background: none;
+}
+
+/* --------------------------------------------------------------------------
+ * 6. Text-level elements
+ * ------------------------------------------------------------------------ */
+
+#write p {
+  margin: 0.9em 0;
+}
+
+#write a {
+  color: var(--mb-accent);
+  text-decoration: none;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.06em;
+  border-radius: 2px;
+  /* Link labels follow the surrounding paragraph's direction. */
+  unicode-bidi: plaintext;
+}
+
+#write a:hover {
+  color: var(--mb-accent-strong);
+  text-decoration: underline;
+}
+
+#write a:focus-visible {
+  outline: 2px solid var(--mb-accent-ring);
+  outline-offset: 2px;
+}
+
+#write strong {
+  font-weight: 700;
+  color: var(--mb-text);
+}
+
+#write em {
+  font-style: italic;
+}
+
+#write del {
+  color: var(--mb-text-faint);
+}
+
+#write mark {
+  padding: 0.05em 0.22em;
+  color: var(--mb-mark-text);
+  background-color: var(--mb-mark-bg);
+  border-radius: 3px;
+}
+
+#write kbd {
+  padding: 0.12em 0.45em;
+  font-family: var(--mb-font-mono);
+  font-size: 0.82em;
+  color: var(--mb-text);
+  background-color: var(--mb-bg-subtle);
+  border: 1px solid var(--mb-border);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+
+#write hr {
+  height: 1px;
+  margin: 2.2em 0;
+  padding: 0;
+  background-color: var(--mb-border-soft);
+  border: 0;
+  box-sizing: content-box;
+}
+
+#write img {
+  max-width: 100%;
+  border-radius: var(--mb-radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+ * 7. Links and URLs
+ *
+ * Link URLs and bare URLs are technical tokens: keep them LTR and isolated so
+ * a query string or trailing punctuation never reorders inside a Persian
+ * paragraph. Link labels stay in the paragraph's own direction.
+ * ------------------------------------------------------------------------ */
+
+#write .md-url,
+#write .md-link .md-content,
+#write .md-link .md-meta,
+#write [md-inline="url"],
+#write [md-inline="url"] a {
+  unicode-bidi: isolate;
+}
+
+#write .md-url,
+#write .md-content.md-url,
+#write .md-link-title,
+#write [md-inline="url"],
+#write [md-inline="url"] a {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+
+#write [md-inline="url"],
+#write [md-inline="url"] a,
+#write .md-content.md-url,
+#write .md-url {
+  /* Override Typora's `word-break: break-all` so URLs only break inside a
+   * token when they cannot fit on a line of their own. */
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+#write .md-content.md-url,
+#write [md-inline="url"] a {
+  font-family: var(--mb-font-mono);
+  font-size: 0.86em;
+}
+
+/* Markdown punctuation Typora shows while editing stays isolated. */
+#write .md-meta {
+  unicode-bidi: isolate;
+}
+
+/* --------------------------------------------------------------------------
+ * 8. Lists
+ *
+ * Native `::marker` follows the item's computed direction (always LTR here),
+ * not its plaintext-derived direction, so markers are drawn with a `::before`
+ * inline-block at the start of each item's first paragraph. Because it sits
+ * in the inline flow with a negative inline-start margin, it lands in the
+ * gutter on the left of English items and on the right of Persian items.
+ * Numbered lists use `counter(list-item)`, so `start` and nesting keep
+ * working.
+ * ------------------------------------------------------------------------ */
+
+#write ul,
+#write ol {
+  margin: 0.85em 0;
+  padding: 0;
+  list-style: none;
+  direction: ltr;
+}
+
+/* Nested lists are inset on both sides: logical margins follow the computed
+ * direction (LTR), so symmetric insets keep nesting visible for RTL items. */
+#write ul ul,
+#write ul ol,
+#write ol ul,
+#write ol ol {
+  margin-top: 0.2em;
+  margin-bottom: 0.2em;
+  margin-inline: 1.45em;
+}
+
+#write li {
+  position: relative;
+  margin: 0.18em 0;
+  padding: 0;
+  list-style: none;
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+#write li > p {
+  position: relative;
+  margin: 0.3em 0;
+  padding-inline: var(--mb-list-indent);
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+/* Only the first paragraph of an item carries the marker; later paragraphs
+ * keep the same inline padding so their text aligns with the first line. */
+#write li > p:first-child {
+  text-indent: calc(-1 * var(--mb-list-indent));
+}
+
+/* Markers are inline-blocks that open the paragraph, so they sit at the
+ * inline-start edge of the paragraph's derived direction (left for English,
+ * right for Persian). A symmetric inline margin keeps a gap between marker
+ * and text on both sides and prevents wide numbers from touching the text. */
+#write ul > li > p:first-child::before,
+#write ol > li > p:first-child::before {
+  display: inline-block;
+  width: calc(var(--mb-list-indent) - 2 * var(--mb-list-gap));
+  margin-inline: var(--mb-list-gap);
+  font-family: var(--mb-font-latin);
+  font-size: 0.92em;
+  font-weight: 700;
+  line-height: inherit;
+  color: var(--mb-accent);
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+#write ul > li > p:first-child::before {
+  content: "\2022";
+  text-align: center;
+}
+
+#write ol > li > p:first-child::before {
+  content: counter(list-item) ".";
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+#write ul ul > li > p:first-child::before {
+  color: var(--mb-text-muted);
+}
+
+#write ul ul ul > li > p:first-child::before {
+  color: var(--mb-text-faint);
+}
+
+#write ol ol > li > p:first-child::before {
+  color: var(--mb-accent-strong);
+}
+
+/* Tight list items (no <p>, e.g. exported HTML): same marker, drawn on the
+ * <li> itself. Typora's own editor always wraps item text in <p>. */
+#write li:not(:has(> p)):not(.task-list-item):not(:has(.md-toc)) {
+  padding-inline: var(--mb-list-indent);
+  text-indent: calc(-1 * var(--mb-list-indent));
+}
+
+#write ul > li:not(:has(> p)):not(.task-list-item):not(:has(.md-toc))::before,
+#write ol > li:not(:has(> p)):not(.task-list-item):not(:has(.md-toc))::before {
+  display: inline-block;
+  width: calc(var(--mb-list-indent) - 2 * var(--mb-list-gap));
+  margin-inline: var(--mb-list-gap);
+  font-family: var(--mb-font-latin);
+  font-size: 0.92em;
+  font-weight: 700;
+  line-height: inherit;
+  color: var(--mb-accent);
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+#write ul > li:not(:has(> p)):not(.task-list-item):not(:has(.md-toc))::before {
+  content: "\2022";
+  text-align: center;
+}
+
+#write ol > li:not(:has(> p)):not(.task-list-item):not(:has(.md-toc))::before {
+  content: counter(list-item) ".";
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Task lists. A checkbox is an atomic token placed inline in the item's own
+ * direction (left of English text, right of Persian text) with symmetric
+ * margins so it stays centred in the marker gutter. The item uses a hanging
+ * indent so wrapped lines align with the text, not the checkbox. */
+#write li.task-list-item,
+#write li.md-task-list-item {
+  /* Symmetric padding: the checkbox sits in the inline-start gutter (left
+   * for English, right for Persian) and the hanging indent lines wrapped
+   * text up with the text, not the checkbox. */
+  padding-inline: var(--mb-list-indent);
+  text-indent: calc(-1 * var(--mb-list-indent));
+  list-style: none;
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+#write li.task-list-item::before,
+#write li.md-task-list-item::before {
+  content: none;
+  display: none;
+}
+
+#write li.task-list-item > input,
+#write li.md-task-list-item > input {
+  position: static;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin: 0 0.45em;
+  padding: 0;
+  vertical-align: -0.14em;
+  accent-color: var(--mb-accent);
+  cursor: pointer;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+#write li.task-list-item > p,
+#write li.md-task-list-item > p {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  text-indent: 0;
+  direction: ltr;
+  unicode-bidi: normal;
+  text-align: start;
+}
+
+#write li.task-list-item > p::before,
+#write li.md-task-list-item > p::before {
+  content: none;
+  display: none;
+}
+
+#write li.task-list-item.task-list-done > p,
+#write li.md-task-list-item.task-list-done > p {
+  color: var(--mb-text-faint);
+  text-decoration: line-through;
+}
+
+/* --------------------------------------------------------------------------
+ * 9. Blockquotes
+ *
+ * Rendered as a soft panel; each paragraph carries a short accent bar at its
+ * inline-start edge via an inline-block pseudo, so the bar is on the left of
+ * English paragraphs and on the right of Persian paragraphs. The bar sits in
+ * the paragraph's hanging-indent gutter, keeping wrapped lines aligned.
+ * ------------------------------------------------------------------------ */
+
+#write blockquote {
+  margin: 1.2em 0;
+  padding: 0.8em 1.25em;
+  color: var(--mb-text-soft);
+  background-color: var(--mb-bg-subtle);
+  border: 0;
+  border-radius: var(--mb-radius-md);
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+#write blockquote > p {
+  position: relative;
+  margin: 0.45em 0;
+  padding-inline: 1.25em;
+  text-indent: -1.25em;
+}
+
+#write blockquote > p::before {
+  content: "";
+  display: inline-block;
+  width: calc(1.25em - 2 * 0.2em);
+  height: 1.05em;
+  margin-inline: 0.2em;
+  vertical-align: -0.14em;
+  border-radius: 2px;
+  /* Keep only a 3px bar in the centre of the gutter. */
+  background-image: linear-gradient(
+    to right,
+    transparent calc(50% - 1.5px),
+    var(--mb-accent) calc(50% - 1.5px),
+    var(--mb-accent) calc(50% + 1.5px),
+    transparent calc(50% + 1.5px)
+  );
+  background-color: transparent;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+#write blockquote blockquote {
+  margin: 0.7em 0;
+  padding: 0.6em 0.95em;
+  background-color: var(--mb-bg-inset);
+}
+
+#write blockquote > :first-child {
+  margin-top: 0;
+}
+
+#write blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.on-focus-mode #write blockquote > p::before {
+  background-image: linear-gradient(
+    to right,
+    transparent calc(50% - 1.5px),
+    var(--mb-border) calc(50% - 1.5px),
+    var(--mb-border) calc(50% + 1.5px),
+    transparent calc(50% + 1.5px)
+  );
+}
+
+/* Alerts use the same panel and bar, with per-type accent colours. */
+#write .md-alert {
+  margin: 1.2em 0;
+  padding: 0.8em 1.25em;
+  color: var(--mb-text-soft);
+  background-color: var(--mb-bg-subtle);
+  border: 0;
+  border-radius: var(--mb-radius-md);
+}
+
+#write .md-alert > p {
+  padding-inline: 1.25em;
+  text-indent: -1.25em;
+}
+
+#write .md-alert > p::before {
+  content: "";
+  display: inline-block;
+  width: calc(1.25em - 2 * 0.2em);
+  height: 1.05em;
+  margin-inline: 0.2em;
+  vertical-align: -0.14em;
+  background-image: linear-gradient(
+    to right,
+    transparent calc(50% - 1.5px),
+    var(--mb-accent) calc(50% - 1.5px),
+    var(--mb-accent) calc(50% + 1.5px),
+    transparent calc(50% + 1.5px)
+  );
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+#write .md-alert.md-alert-warning > p::before {
+  background-image: linear-gradient(
+    to right,
+    transparent calc(50% - 1.5px),
+    var(--mb-warning) calc(50% - 1.5px),
+    var(--mb-warning) calc(50% + 1.5px),
+    transparent calc(50% + 1.5px)
+  );
+}
+
+#write .md-alert.md-alert-caution > p::before {
+  background-image: linear-gradient(
+    to right,
+    transparent calc(50% - 1.5px),
+    var(--mb-danger) calc(50% - 1.5px),
+    var(--mb-danger) calc(50% + 1.5px),
+    transparent calc(50% + 1.5px)
+  );
+}
+
+#write .md-alert.md-alert-tip > p::before {
+  background-image: linear-gradient(
+    to right,
+    transparent calc(50% - 1.5px),
+    var(--mb-success) calc(50% - 1.5px),
+    var(--mb-success) calc(50% + 1.5px),
+    transparent calc(50% + 1.5px)
+  );
+}
+
+/* --------------------------------------------------------------------------
+ * 10. Code
+ *
+ * Inline code, fenced blocks, source mode, URLs and math stay LTR and are
+ * isolated so punctuation and tokens never jump in Persian paragraphs.
+ * ------------------------------------------------------------------------ */
+
+#write code,
+#write tt,
+#write samp,
+#write kbd {
+  font-family: var(--mb-font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+
+#write :not(pre) > code,
+#write :not(pre) > tt,
+#write :not(pre) > samp {
+  padding: 0.12em 0.36em;
+  font-size: 0.875em;
+  color: var(--mb-code-text);
+  background-color: var(--mb-code-bg);
+  border: 1px solid var(--mb-code-border);
+  border-radius: 5px;
+  white-space: break-spaces;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+#write pre.md-fences,
+#write .md-fences {
+  position: relative;
+  margin: 1.35em 0;
+  padding: 0.95em 1.15em;
+  font-family: var(--mb-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--mb-fence-text);
+  background-color: var(--mb-fence-bg);
+  border: 1px solid var(--mb-fence-border);
+  border-radius: var(--mb-radius-md);
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+  overflow-x: auto;
+}
+
+#write pre.md-fences .CodeMirror,
+#write pre.md-fences .CodeMirror-lines,
+#write pre.md-fences .CodeMirror-line,
+#write pre.md-fences pre,
+#write pre.md-fences code {
+  font-family: var(--mb-font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+#write pre.md-fences .CodeMirror {
+  background: transparent;
+  color: inherit;
+  line-height: inherit;
+}
+
+#write pre.md-fences .CodeMirror-cursor {
+  border-left: 2px solid var(--mb-accent);
+}
+
+#write pre.md-fences .CodeMirror-selected,
+#write pre.md-fences .CodeMirror-selectedtext {
+  background-color: var(--mb-accent-soft);
+}
+
+#write pre.md-fences .CodeMirror-gutters {
+  background-color: transparent;
+  border-right: 0;
+}
+
+#write pre.md-fences .CodeMirror-linenumber {
+  color: var(--mb-text-faint);
+}
+
+#write .md-fences .md-lang,
+#write .md-fences .code-tooltip {
+  font-family: var(--mb-font-latin);
+  font-size: 0.78rem;
+  color: var(--mb-text-muted);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Syntax highlighting for fenced code (CodeMirror classes). */
+#write .cm-s-inner .cm-comment,
+#write .cm-s-inner.cm-comment {
+  color: var(--mb-syntax-comment);
+  font-style: italic;
+}
+
+#write .cm-s-inner .cm-keyword,
+#write .cm-s-inner .cm-operator {
+  color: var(--mb-syntax-keyword);
+}
+
+#write .cm-s-inner .cm-string,
+#write .cm-s-inner .cm-string-2,
+#write .cm-s-inner .cm-regexp {
+  color: var(--mb-syntax-string);
+}
+
+#write .cm-s-inner .cm-number,
+#write .cm-s-inner .cm-atom,
+#write .cm-s-inner .cm-builtin {
+  color: var(--mb-syntax-number);
+}
+
+#write .cm-s-inner .cm-def,
+#write .cm-s-inner .cm-variable-2,
+#write .cm-s-inner .cm-property {
+  color: var(--mb-syntax-function);
+}
+
+#write .cm-s-inner .cm-tag {
+  color: var(--mb-syntax-tag);
+}
+
+#write .cm-s-inner .cm-attribute {
+  color: var(--mb-syntax-attr);
+}
+
+#write .cm-s-inner .cm-meta,
+#write .cm-s-inner .cm-qualifier,
+#write .cm-s-inner .cm-variable,
+#write .cm-s-inner .cm-variable-3,
+#write .cm-s-inner .cm-bracket,
+#write .cm-s-inner .cm-punctuation {
+  color: var(--mb-fence-text);
+}
+
+#write .cm-s-inner .cm-link,
+#write .cm-s-inner .cm-header {
+  color: var(--mb-accent);
+}
+
+/* YAML front matter and raw HTML blocks: technical content, LTR. */
+#write pre.md-meta-block,
+#write .md-htmlblock,
+#write .md-rawblock {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+  font-family: var(--mb-font-mono);
+  font-size: 0.85rem;
+  color: var(--mb-text-muted);
+  background-color: var(--mb-bg-subtle);
+  border: 1px solid var(--mb-border-faint);
+  border-radius: var(--mb-radius-md);
+}
+
+#write pre.md-meta-block {
+  padding: 0.9em 1.1em;
+  line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+ * 11. Math — MathJax output is always LTR and isolated.
+ * ------------------------------------------------------------------------ */
+
+#write .md-math-block,
+#write .md-math-container,
+#write .md-mathjax-midline,
+#write .md-inline-math,
+#write .md-inline-math-container,
+#write mjx-container,
+#write mjx-container * {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+#write .md-math-block {
+  margin: 1.35em 0;
+  padding: 0.35em 0;
+  text-align: center;
+}
+
+#write mjx-container[jax="SVG"][display="true"] {
+  margin: 0.4em 0;
+}
+
+#write .md-mathjax-midline {
+  text-align: left;
+}
+
+/* --------------------------------------------------------------------------
+ * 12. Tables — keep the grid LTR so column order never flips; each cell's
+ * text aligns to its own start edge via plaintext.
+ * ------------------------------------------------------------------------ */
+
+#write figure.md-table-fig,
+#write .table-figure {
+  margin: 1.4em 0;
+  overflow-x: auto;
+}
+
+#write table {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  border: 1px solid var(--mb-border);
+  border-radius: var(--mb-radius-md);
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  overflow: visible;
+}
+
+#write table th,
+#write table td {
+  padding: 0.55em 0.9em;
+  border: 1px solid var(--mb-border-soft);
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+  vertical-align: top;
+}
+
+#write table th {
+  font-weight: 600;
+  color: var(--mb-text);
+  background-color: var(--mb-bg-subtle);
+  border-bottom: 1px solid var(--mb-border);
+}
+
+#write table tr {
+  background-color: transparent;
+  border: 0;
+}
+
+#write table tr:nth-child(2n) td {
+  background-color: var(--mb-bg-subtle);
+}
+
+#write table tr:hover td {
+  background-color: var(--mb-bg-hover);
+}
+
+#write table th:first-child,
+#write table td:first-child {
+  border-inline-start: 0;
+}
+
+#write table th:last-child,
+#write table td:last-child {
+  border-inline-end: 0;
+}
+
+#write table thead tr:first-child th {
+  border-top: 0;
+}
+
+#write table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+#write .td-span {
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+#write table code {
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+ * 13. Table of contents
+ * ------------------------------------------------------------------------ */
+
+#write .md-toc {
+  margin: 1.4em 0;
+  padding: 0;
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+#write .md-toc-content {
+  margin: 0;
+  padding: 0.35em 0;
+}
+
+#write .md-toc-item {
+  display: block;
+  margin: 0;
+  padding: 0.1em 0;
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+#write .md-toc-item a.md-toc-inner {
+  /* Block-level so the anchor itself is the plaintext paragraph: its text
+   * decides alignment (right for Persian entries, left for English ones). */
+  display: block;
+  margin: 0;
+  color: var(--mb-text-soft);
+  text-decoration: none;
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+#write .md-toc-item a.md-toc-inner:hover {
+  color: var(--mb-accent);
+  text-decoration: underline;
+}
+
+#write .md-toc-h1 .md-toc-inner {
+  font-weight: 700;
+  color: var(--mb-text);
+}
+
+/* Symmetric insets: logical margins follow computed LTR, so symmetric
+ * indentation keeps hierarchy visible for RTL TOC entries too. */
+#write .md-toc-h2 .md-toc-inner {
+  margin-inline: 0.9em;
+}
+
+#write .md-toc-h3 .md-toc-inner {
+  margin-inline: 1.8em;
+}
+
+#write .md-toc-h4 .md-toc-inner {
+  margin-inline: 2.7em;
+}
+
+#write .md-toc-h5 .md-toc-inner {
+  margin-inline: 3.6em;
+}
+
+#write .md-toc-h6 .md-toc-inner {
+  margin-inline: 4.5em;
+}
+
+#write .md-toc-tooltip {
+  padding: 0.2em 0.4em;
+  color: var(--mb-text-muted);
+  background-color: var(--mb-bg-subtle);
+  border-radius: var(--mb-radius-sm);
+}
+
+#write .md-toc:focus .md-toc-content {
+  border: 1px dashed var(--mb-border);
+  border-radius: var(--mb-radius-sm);
+  padding: 0.35em 0.6em;
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+ * 14. Footnotes and misc Typora blocks
+ * ------------------------------------------------------------------------ */
+
+#write sup.md-footnote {
+  padding: 0.05em 0.35em;
+  font-size: 0.75em;
+  color: var(--mb-accent-strong);
+  background-color: var(--mb-accent-soft);
+  border-radius: 4px;
+}
+
+#write sup.md-footnote a {
+  color: inherit;
+}
+
+#write .footnotes {
+  margin-top: 2.5em;
+  padding-top: 1em;
+  font-size: 0.9rem;
+  color: var(--mb-text-muted);
+  border-top: 1px solid var(--mb-border-soft);
+}
+
+#write .md-tag {
+  color: var(--mb-text-faint);
+  opacity: 1;
+}
+
+#write .md-image > .md-meta {
+  font-family: var(--mb-font-mono);
+  font-size: 0.82em;
+  color: var(--mb-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+ * 15. Typora application chrome
+ *
+ * Only colour tokens and harmless spacing are touched here. Document bidi
+ * rules are scoped to #write and never reach the sidebar, menus or
+ * preference panel, so the app controls keep their native layout.
+ * ------------------------------------------------------------------------ */
+
+header,
+.context-menu,
+.megamenu-content,
+footer {
+  font-family: var(--mb-font-latin);
+}
+
+#typora-sidebar,
+.sidebar-tabs,
+#typora-sidebar .sidebar-content {
+  font-family: var(--mb-font-body);
+}
+
+.file-node-content:hover .file-node-icon,
+.file-node-content:hover .file-node-open-state {
+  visibility: visible;
+}
+
+.mac-seamless-mode #typora-sidebar {
+  background-color: var(--side-bar-bg-color);
+}
+
+#typora-quick-open {
+  background-color: var(--mb-bg-subtle);
+  border: 1px solid var(--mb-border);
+}
+
+#typora-quick-open-item {
+  background-color: var(--mb-bg);
+  border-color: var(--mb-bg) var(--mb-border-soft) var(--mb-border-soft) var(--mb-border-soft);
+  border-style: solid;
+  border-width: 1px;
+}
+
+.dropdown-menu .divider {
+  border-color: var(--mb-border-soft);
+  opacity: 0.6;
+}
+
+#md-notification .btn {
+  border: 0;
+}
+
+.ty-preferences .window-content {
+  background-color: var(--mb-bg-subtle);
+}
+
+.ty-preferences .nav-group-item.active {
+  color: #ffffff;
+  background: var(--mb-accent);
+}
+
+.menu-item-container a.menu-style-btn {
+  background-color: var(--mb-bg-subtle);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0));
+}
+
+/* Source mode (CodeMirror) stays LTR regardless of surrounding prose. */
+#typora-source,
+#typora-source .CodeMirror,
+#typora-source .CodeMirror-lines,
+#typora-source .CodeMirror-line {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+#typora-source .CodeMirror {
+  font-family: var(--mb-font-mono);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+#typora-source .CodeMirror-lines {
+  padding-inline-start: 4px;
+}
+
+#typora-source .cm-s-typora-default .cm-header,
+#typora-source .cm-s-typora-default .cm-property {
+  color: var(--mb-accent-strong);
+}
+
+#typora-source .cm-s-typora-default .cm-comment {
+  color: var(--mb-syntax-comment);
+}
+
+#typora-source .cm-s-typora-default .cm-string {
+  color: var(--mb-syntax-string);
+}
+
+#typora-source .cm-s-typora-default .cm-link {
+  color: var(--mb-syntax-tag);
+}
+
+#typora-source .cm-s-typora-default .cm-atom,
+#typora-source .cm-s-typora-default .cm-number {
+  color: var(--mb-syntax-number);
+}
+
+#typora-source .CodeMirror.cm-s-typora-default div.CodeMirror-cursor {
+  border-left: 2px solid var(--mb-accent);
+}
+
+/* --------------------------------------------------------------------------
+ * 16. Print / PDF export
+ * ------------------------------------------------------------------------ */
+
+@media print {
+  html {
+    font-size: 13px;
+    background: #ffffff;
+  }
+
+  body {
+    background: #ffffff;
+    color: #1f2328;
+  }
+
+  #write,
+  .typora-export #write {
+    max-width: none;
+    padding: 0 0 24px;
+  }
+
+  #write h1,
+  #write h2,
+  #write h3,
+  #write h4,
+  #write h5,
+  #write h6 {
+    break-after: avoid-page;
+    page-break-after: avoid;
+  }
+
+  #write pre,
+  #write pre.md-fences,
+  #write blockquote,
+  #write table,
+  #write figure,
+  #write .md-math-block,
+  #write img {
+    break-inside: avoid-page;
+    page-break-inside: avoid;
+  }
+
+  #write pre.md-fences {
+    overflow: visible;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  #write pre.md-fences .CodeMirror,
+  #write pre.md-fences .CodeMirror-scroll {
+    overflow: visible !important;
+  }
+
+  #write pre.md-fences .CodeMirror {
+    white-space: pre-wrap;
+  }
+
+  #write a {
+    color: var(--mb-accent-strong);
+  }
+
+  #write .md-toc-tooltip {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * 17. Reduced motion nicety
+ * ------------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  #write * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
