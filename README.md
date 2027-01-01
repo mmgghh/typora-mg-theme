@@ -51,12 +51,15 @@ Typora 1 CSS themes are plain CSS; this is **not** a Typora 2 `theme.toml` /
   punctuation never reorder inside Persian text.
 - Tables keep `direction: ltr` on the table so column order is preserved,
   while each cell's text is direction-aware.
-- Lists, quotes and headings use inline-flow markers/rules implemented with
-  `::before` pseudo-elements plus logical padding/margins. Chromium resolves
+- Lists and quotes use inline-flow markers/rules implemented with `::before`
+  pseudo-elements plus logical padding/margins. Chromium resolves
   `border-inline-start` and `padding-inline-start` against the computed
   `direction` (which stays LTR for plaintext blocks), so inline-flow markers
   are what actually move the bullet, number or bar to the left of English
   text and the right of Persian text.
+- List markers follow native typography — solid disc, hollow ring and square
+  for nested bullets, plus normal-weight decimal counters — in neutral ink
+  colours instead of the blue accent.
 - Ordered lists use `counter(list-item)`, so `start="…"` and nested numbering
   keep working. Task-list checkboxes are placed inline in the item's own
   direction (left for English, right for Persian) with a hanging indent.
@@ -78,8 +81,10 @@ Typora 1 CSS themes are plain CSS; this is **not** a Typora 2 `theme.toml` /
 - CSS custom properties for every colour (`--mb-*`), plus Typora's own chrome
   tokens (`--side-bar-bg-color`, `--active-file-bg-color`, `--select-text-bg-color`,
   `--monospace`, …).
-- Heading accent bars, tinted rounded code blocks with syntax colours, soft
-  table header/stripes, card-style blockquotes and GitHub-style alerts.
+- Neutral ink list markers (disc / ring / square, decimal counters) and
+  quote rules, tinted rounded code blocks with syntax colours, soft table
+  header/stripes, card-style blockquotes and GitHub-style alerts. No blue
+  decorative bars or bullets at line starts; blue is reserved for links.
 - Responsive `#write` width and a print/PDF stylesheet (print always uses the
   light palette, hides TOC tooltips and avoids breaking code/quotes/tables).
 
@@ -90,9 +95,9 @@ with `test/sample.md`:
 
 - English paragraphs LTR/left, Persian paragraphs RTL/right, mixed paragraphs
   follow their first strong character.
-- Heading accent bars, list markers, quote bars and task checkboxes sit on the
-  correct side for both scripts; no horizontal overflow at 1100 px, 600 px or
-  420 px widths.
+- List markers, quote rules and task checkboxes sit on the correct side for
+  both scripts and use neutral ink colours; no horizontal overflow at
+  1100 px, 600 px or 420 px widths.
 - Inline code, URLs and MathJax (inline and display) stay LTR and readable.
 - Platform font inspection confirms English prose renders in Open Sans and
   Persian prose in Vazir; no missing glyphs.
